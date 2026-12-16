@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import {
   LayoutDashboard, Database, Download, Upload, LogOut, Plus, Pencil, ChevronDown,
-  FileSpreadsheet, FolderKanban,
+  FileSpreadsheet, FolderKanban, HelpCircle,
 } from 'lucide-react';
 import Logo from './Logo';
 import { Modal, Button, Field, Input, Select, Badge } from './ui';
+import { YardimModal } from './Yardim';
 import { VaultStatusButton } from './Vault';
 import { useApp } from '../context/AppContext';
 import { store } from '../lib/store';
@@ -168,6 +169,7 @@ export default function Header({ onToast }) {
   const { abds, abdId, setAbdId, selectedAbd, setView, logout, user, refreshAbds } = useApp();
   const [abdModal, setAbdModal] = useState(false);
   const [ieModal, setIeModal] = useState(false);
+  const [yardimAcik, setYardimAcik] = useState(false);
   const [sampleBusy, setSampleBusy] = useState(false);
 
   const ornekYukle = async () => {
@@ -252,11 +254,18 @@ export default function Header({ onToast }) {
             </button>
             <VaultStatusButton />
             <button
+              onClick={() => setYardimAcik(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 text-white hover:bg-white/20 border border-white/15"
+            >
+              <HelpCircle size={14} /> Nasıl Yapılır?
+            </button>
+            <button
               onClick={logout}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-bordo text-white hover:bg-bordoDark border border-white/10"
             >
               <LogOut size={14} /> Güvenli Çıkış
             </button>
+            <YardimModal open={yardimAcik} onClose={() => setYardimAcik(false)} baslangic="baslangic" />
           </div>
         </div>
 

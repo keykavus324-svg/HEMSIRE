@@ -10,6 +10,7 @@ import { store } from '../lib/store';
 import { uuid } from '../lib/crypto';
 import { BELGE_TURLERI, fmtTarih, bugunISO } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 
 const PLAN_DURUMLARI = ['Planlandı', 'Devam Ediyor', 'Tamamlandı', 'Ertelendi'];
 const planRenk = (d) => (d === 'Tamamlandı' ? 'green' : d === 'Devam Ediyor' ? 'blue' : d === 'Ertelendi' ? 'yellow' : 'slate');
@@ -198,6 +199,10 @@ export default function PlanModule({ onToast }) {
           )}
         </div>
       </div>
+
+      <YardimBandi modul="plan">
+        Bu ekranda stratejik plan faaliyetlerini takip edebilir, ders dökümanlarını yükleyebilir ve indirebilirsiniz.
+      </YardimBandi>
 
       <Tabs
         active={tab}

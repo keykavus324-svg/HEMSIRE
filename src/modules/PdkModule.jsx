@@ -12,6 +12,7 @@ import {
   PDK_NEDENLERI, PDK_YONLENDIRME_BIRIMLERI, fmtTarih, bugunISO,
 } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable, downloadBlob } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 import * as XLSX from 'xlsx';
 import Papa from 'papaparse';
 
@@ -516,6 +517,10 @@ export default function PdkModule({ onToast }) {
           </Button>
         </div>
       </div>
+
+      <YardimBandi modul="pdk">
+        Bu ekranda öğrenci başvurularını, randevuları, görüşme notlarını ve yönlendirmeleri yönetebilirsiniz. Gizli notlar Kasa PIN'i ile şifrelenir.
+      </YardimBandi>
 
       <Tabs active={tab} onChange={setTab} tabs={TABS} />
 

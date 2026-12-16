@@ -12,6 +12,7 @@ import {
   UYGULAMA_YERLERI, TALEP_TURLERI, ACILIYETLER, TALEP_DURUMLARI, BECERI_DURUMLARI, fmtTarih, bugunISO,
 } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable, downloadBlob } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 
 const SYNC_KEY = 'firat_lab_sync_url';
 
@@ -419,6 +420,10 @@ export default function LabModule({ onToast }) {
           </Button>
         </div>
       </div>
+
+      <YardimBandi modul="lab">
+        Bu ekranda eksiklik ve talep kaydı oluşturabilir, kurul takip panosundan durum güncelleyebilir, beceri çizelgesi doldurabilir ve resmî tutanakları indirebilirsiniz.
+      </YardimBandi>
 
       <Tabs
         active={tab}

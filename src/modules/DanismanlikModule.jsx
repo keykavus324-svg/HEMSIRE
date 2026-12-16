@@ -8,6 +8,7 @@ import { store } from '../lib/store';
 import { uuid } from '../lib/crypto';
 import { DANIŞMANLIK_KONULARI, fmtTarih } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 
 const SINIFLAR = [1, 2, 3, 4];
 
@@ -219,6 +220,10 @@ export default function DanismanlikModule({ onToast }) {
           </Button>
         </div>
       </div>
+
+      <YardimBandi modul="danismanlik">
+        Bu ekranda danışman öğrenci listenizi oluşturabilir, görüşme tutanakları tutabilir ve dönem sonu raporunu indirebilirsiniz. Sınıf sekmesinden ilgili sınıfı seçin.
+      </YardimBandi>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {SINIFLAR.map((s) => (

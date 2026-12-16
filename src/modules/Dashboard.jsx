@@ -1,17 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import {
   Layers, FlaskConical, HeartHandshake, GraduationCap, Briefcase, FolderKanban,
-  ClipboardCheck, TrendingUp, Activity,
+  ClipboardCheck, TrendingUp, Activity, ClipboardList, Users, CalendarRange,
+  HelpCircle,
 } from 'lucide-react';
 import { Card, StatCard, Badge, Table, EmptyState } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { store } from '../lib/store';
 import { TALEP_DURUMLARI } from '../lib/constants';
+import { YardimModal } from '../components/Yardim';
+
+const HIZLI_ISLEMLER = [
+  { view: 'olcme', ikon: ClipboardList, baslik: 'Sınav Ekle & Analiz Et', aciklama: 'Sınav kaydı, belirtke tablosu, optik okuyucu ile madde analizi' },
+  { view: 'lab', ikon: FlaskConical, baslik: 'Eksiklik / Talep Gir', aciklama: 'Lab ve saha eksiklikleri, kurul takibi, tutanak çıktısı' },
+  { view: 'danismanlik', ikon: Users, baslik: 'Öğrenci Görüşmesi', aciklama: 'Danışmanlık tutanakları ve dönem sonu raporu' },
+  { view: 'pdk', ikon: HeartHandshake, baslik: 'PDK Başvurusu', aciklama: 'Başvuru, randevu, görüşme notu ve yönlendirme işlemleri' },
+  { view: 'staj', ikon: Briefcase, baslik: 'Staj Takibi', aciklama: 'Staj programı, devam çizelgesi, klinik değerlendirme' },
+  { view: 'plan', ikon: CalendarRange, baslik: 'Plan & Ders Dökümanları', aciklama: 'Stratejik plan takvimi ve ders belgeleri arşivi' },
+];
 
 export default function Dashboard({ onToast }) {
   const { abds, setView, setAbdId } = useApp();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [yardimAcik, setYardimAcik] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -102,8 +114,37 @@ export default function Dashboard({ onToast }) {
             Tüm anabilim dallarının akademik kalite süreçlerinin bütünsel görünümü (ABD izolasyonu korunarak toplulaştırılmış).
           </p>
         </div>
-        <Badge color="bordo">2026-2027 Akademik Yılı</Badge>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setYardimAcik(true)}>
+            <HelpCircle size={15} /> Nasıl yapılır?
+          </Button>
+          <Badge color="bordo">2026-2027 Akademik Yılı</Badge>
+        </div>
       </div>
+
+      <Card title="Ne Yapmak İstersiniz?" subtitle="İşleminize tıklayın, ilgili ekrana yönlendirilelim — teknik bilgi gerekmez.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {HIZLI_ISLEMLER.map((h) => {
+            const Ikon = h.ikon;
+            return (
+              <button
+                key={h.view}
+                onClick={() => setView(h.view)}
+                className="group flex items-start gap-3 rounded-xl border border-kirik-200 bg-white p-4 text-left transition hover:border-turkuaz hover:shadow-md"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-turkuaz/10 text-turkuaz group-hover:bg-turkuaz group-hover:text-white">
+                  <Ikon size={21} />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-semibold text-lacivert">{h.baslik}</div>
+                  <div className="text-xs leading-relaxed text-kirik-500">{h.aciklama}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+      <YardimModal open={yardimAcik} onClose={() => setYardimAcik(false)} baslangic="baslangic" />
 
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-3">
         <StatCard icon={ClipboardCheck} label="Ölçme Kaydı (Sınav + Analiz)" value={g.sinav} color="text-lacivert" />

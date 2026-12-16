@@ -100,11 +100,20 @@ function AkademisyenGiris() {
 
   return (
     <div>
-      <div className="flex items-center gap-2 mb-4 text-lacivert">
+      <div className="flex items-center gap-2 mb-3 text-lacivert">
         <ShieldCheck size={20} className="text-turkuaz" />
         <p className="text-sm text-slate-600">
           Güvenli giriş: kurumsal e-posta adresinize gönderilen <b>giriş bağlantısına (link) tıklayarak</b> oturum açın.
         </p>
+      </div>
+
+      <div className="mb-4 rounded-xl border border-turkuaz/30 bg-turkuaz/5 p-3 text-sm text-lacivert">
+        <div className="font-semibold mb-1.5">Üç Adımda Giriş</div>
+        <ol className="space-y-1 text-xs leading-relaxed">
+          <li><b>1.</b> E-posta adresinizi yazın ve <b>"Giriş Linki Gönder"</b> düğmesine basın.</li>
+          <li><b>2.</b> E-postanıza gelen mesajı açın (gelmediyse <b>Gereksiz / Spam</b> klasörüne bakın).</li>
+          <li><b>3.</b> Mesajdaki <b>"Log In / Giriş Yap"</b> bağlantısına tıklayın — portal otomatik açılacak.</li>
+        </ol>
       </div>
 
       {msg && (

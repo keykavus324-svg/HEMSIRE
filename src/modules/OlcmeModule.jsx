@@ -12,6 +12,7 @@ import { store } from '../lib/store';
 import { uuid } from '../lib/crypto';
 import { SINAV_TURLERI, KANIT_LISTESI, fmtTarih } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 
 // ---------------- Yardımcılar ----------------
 
@@ -864,6 +865,10 @@ export default function OlcmeModule({ onToast }) {
           </Button>
         </div>
       </div>
+
+      <YardimBandi modul="olcme">
+        Bu ekranda sınav kaydı oluşturabilir, soruların hangi konuyu ölçtüğünü belirtebilir (belirtke tablosu), optik okuyucu sonucunu yükleyip madde analizi alabilir ve resmî çıktıları indirebilirsiniz.
+      </YardimBandi>
 
       <Tabs
         active={tab}

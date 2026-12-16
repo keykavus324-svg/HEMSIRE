@@ -8,6 +8,7 @@ import { store } from '../lib/store';
 import { uuid } from '../lib/crypto';
 import { fmtTarih, bugunISO } from '../lib/constants';
 import { exportDocx, exportXlsx, printA4, htmlTable } from '../lib/exportUtils';
+import { YardimBandi } from '../components/Yardim';
 
 function StajEditor({ open, onClose, mevcut, abdId, onSaved, onToast }) {
   const bos = {
@@ -381,6 +382,10 @@ export default function StajModule({ onToast }) {
           <Plus size={16} /> Yeni Staj Programı
         </Button>
       </div>
+
+      <YardimBandi modul="staj">
+        Bu ekranda staj programı oluşturabilir, öğrenci gruplarını dağıtabilir, devam ve değerlendirme işlemlerini yapabilirsiniz. Program satırındaki "Aç" ile detaya girin.
+      </YardimBandi>
 
       <Card>
         {loading ? (

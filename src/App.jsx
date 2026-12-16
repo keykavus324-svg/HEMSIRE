@@ -1,9 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import Login from './components/Login';
 import Header from './components/Header';
 import { VaultSetup, VaultLockOverlay } from './components/Vault';
 import { Toast } from './components/ui';
+import { HosgeldinModal } from './components/Yardim';
 import Dashboard from './modules/Dashboard';
 import OlcmeModule from './modules/OlcmeModule';
 import LabModule from './modules/LabModule';
@@ -15,8 +16,13 @@ import PlanModule from './modules/PlanModule';
 function Shell() {
   const { user, view, selectedAbd } = useApp();
   const [toast, setToast] = useState(null);
+  const [hosgeldin, setHosgeldin] = useState(false);
 
   const onToast = useCallback((msg, type = 'ok') => setToast({ msg, type }), []);
+
+  useEffect(() => {
+    if (user && !localStorage.getItem('firat_hosgeldin')) setHosgeldin(true);
+  }, [user]);
 
   if (!user) return <Login />;
 
@@ -24,6 +30,13 @@ function Shell() {
     <div className="min-h-screen bg-kirik">
       <VaultSetup />
       <VaultLockOverlay />
+      <HosgeldinModal
+        open={hosgeldin}
+        onClose={() => {
+          localStorage.setItem('firat_hosgeldin', '1');
+          setHosgeldin(false);
+        }}
+      />
       <Header onToast={onToast} />
       <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
         {view === 'dashboard' && <Dashboard onToast={onToast} />}

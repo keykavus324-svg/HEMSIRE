@@ -10,7 +10,8 @@ export const supabase = isSupabaseConfigured
       auth: {
         persistSession: true,
         autoRefreshToken: true,
-        detectSessionInUrl: false,
+        // Magic link (giriş linki) ile tıklandığında oturumu URL'den otomatik yakala
+        detectSessionInUrl: true,
       },
     })
   : null;

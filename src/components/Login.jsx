@@ -13,7 +13,7 @@ function AkademisyenGiris() {
   const { setUser } = useApp();
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [step, setStep] = useState('email'); // email | code
+  const [step, setStep] = useState('email'); // email | link
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
 
@@ -28,50 +28,74 @@ function AkademisyenGiris() {
       if (isSupabaseConfigured) {
         const { error } = await supabase.auth.signInWithOtp({
           email: email.trim(),
-          options: { shouldCreateUser: true },
+          options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        setMsg({ type: 'ok', text: `6 haneli doğrulama kodu ${email.trim()} adresine gönderildi.` });
-        setStep('code');
+        setMsg({
+          type: 'ok',
+          text: `Giriş linki ${email.trim()} adresine gönderildi. E-postanızdaki "Log In" (Giriş Yap) LİNKİNE tıkladığınızda oturumunuz otomatik açılacaktır.`,
+        });
+        setStep('link');
       } else {
-        setMsg({ type: 'warn', text: 'Supabase yapılandırılmamış — yerel demo modunda kod adımına geçildi (herhangi bir 6 haneli kod geçerlidir).' });
-        setStep('code');
+        setMsg({ type: 'warn', text: 'Supabase yapılandırılmamış — yerel demo modunda herhangi bir değerle giriş yapabilirsiniz.' });
+        setStep('link');
       }
     } catch (e) {
-      setMsg({ type: 'error', text: `Kod gönderilemedi: ${e.message}` });
+      setMsg({ type: 'error', text: `E-posta gönderilemedi: ${e.message}` });
     } finally {
       setBusy(false);
     }
   };
 
+  // E-postadaki GİRİŞ LİNKİNİ ya da doğrulama kodunu kabul eder
   const verify = async () => {
     setMsg(null);
-    if (!/^[0-9A-Za-z]{6,10}$/.test(code.trim())) {
-      setMsg({ type: 'error', text: 'Lütfen e-posta ile gönderilen doğrulama kodunu eksiksiz girin.' });
+    const v = code.trim();
+    if (!v) {
+      setMsg({ type: 'error', text: 'E-postadaki giriş linkini veya doğrulama kodunu girin.' });
       return;
     }
-    setBusy(true);
-    try {
-      if (isSupabaseConfigured) {
-        const { data, error } = await supabase.auth.verifyOtp({
-          email: email.trim(),
-          token: code.trim(),
-          type: 'email',
-        });
-        if (error) throw error;
-        if (data?.user && !isFiratMail(data.user.email)) {
-          await supabase.auth.signOut();
-          throw new Error('Yalnızca @firat.edu.tr uzantılı adreslerle giriş yapılabilir.');
-        }
-        setUser({ email: email.trim() });
-      } else {
-        setUser({ email: email.trim() });
-      }
-    } catch (e) {
-      setMsg({ type: 'error', text: `Doğrulama başarısız: ${e.message}` });
-    } finally {
-      setBusy(false);
+
+    // 1) Yapıştırılan şey bir URL ise: linke git → GoTrue doğrular ve siteye token'larla döner
+    const urlMatch = v.match(/https?:\/\/[^\s]+/);
+    if (urlMatch) {
+      setBusy(true);
+      setMsg({ type: 'ok', text: 'Giriş linki doğrulanıyor…' });
+      window.location.assign(urlMatch[0]);
+      return;
     }
+
+    // 2) Uzun token (linkteki token= değeri) ise: token_hash ile doğrula
+    if (/^[0-9a-fA-F]{32,}$/.test(v)) {
+      setBusy(true);
+      try {
+        const { data, error } = await supabase.auth.verifyOtp({ token_hash: v, type: 'magiclink' });
+        if (error) throw error;
+        if (data?.user) setUser({ email: data.user.email || email.trim() });
+      } catch (e) {
+        setMsg({ type: 'error', text: `Doğrulama başarısız: ${e.message}. En garantili yol: e-postadaki bağlantıya tıklamak.` });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    // 3) Kısa sayısal/kod ise: standart OTP doğrulaması
+    if (/^[0-9A-Za-z]{6,10}$/.test(v)) {
+      setBusy(true);
+      try {
+        const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: v, type: 'email' });
+        if (error) throw error;
+        if (data?.user) setUser({ email: data.user.email || email.trim() });
+      } catch (e) {
+        setMsg({ type: 'error', text: `Kod doğrulanamadı: ${e.message}. E-postadaki GİRİŞ LİNKİNE tıklamayı deneyin.` });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+
+    setMsg({ type: 'error', text: 'Tanımsız giriş değeri. E-postadaki bağlantıya tıklayın veya linkin tamamını buraya yapıştırın.' });
   };
 
   return (
@@ -79,7 +103,7 @@ function AkademisyenGiris() {
       <div className="flex items-center gap-2 mb-4 text-lacivert">
         <ShieldCheck size={20} className="text-turkuaz" />
         <p className="text-sm text-slate-600">
-          Güvenli giriş: kurumsal e-posta adresinize gönderilen <b>6 haneli tek kullanımlık doğrulama kodu (OTP)</b> ile oturum açın.
+          Güvenli giriş: kurumsal e-posta adresinize gönderilen <b>giriş bağlantısına (link) tıklayarak</b> oturum açın.
         </p>
       </div>
 
@@ -105,45 +129,76 @@ function AkademisyenGiris() {
               type="email"
               placeholder="ad.soyad@firat.edu.tr"
               value={email}
-              disabled={step === 'code'}
+              disabled={step === 'link'}
               onChange={(e) => setEmail(e.target.value)}
               className="pl-9"
             />
           </div>
         </Field>
 
-        {step === 'code' && (
-        <Field label="Doğrulama Kodu" hint="E-postanıza (gereksiz/spam klasörü dahil) gönderilen tek kullanımlık kodu girin.">
-          <div className="relative">
-            <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <Input
-              inputMode="numeric"
-              maxLength={10}
-              placeholder="••••••"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\s/g, ''))}
-              className="pl-9 tracking-[0.4em] text-center text-lg"
-            />
-          </div>
-        </Field>
-        )}
+        {step === 'link' && (
+          <>
+            <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+              <div className="flex items-start gap-2">
+                <Mail size={18} className="text-turkuaz mt-0.5 shrink-0" />
+                <div className="text-sm text-teal-900">
+                  <b>E-postanızı kontrol edin.</b> Mesajdaki <b>"Log In" / "Giriş Yap" bağlantısına tıklayın</b> —
+                  oturumunuz otomatik olarak açılacaktır. (Gelen kutusunda yoksa <b>gereksiz/spam</b> klasörüne bakın.)
+                </div>
+              </div>
+              <div className="flex gap-2 mt-3 flex-wrap">
+                <a
+                  href="https://mail.google.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-teal-300 text-teal-800 hover:bg-teal-100"
+                >
+                  <Mail size={13} /> E-postamı Aç (Gmail)
+                </a>
+                <a
+                  href="https://outlook.office.com/mail"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-teal-300 text-teal-800 hover:bg-teal-100"
+                >
+                  <Mail size={13} /> E-postamı Aç (Outlook / Kurumsal)
+                </a>
+              </div>
+            </div>
 
-        <div className="flex gap-2">
-          {step === 'email' ? (
-            <Button onClick={sendCode} disabled={busy} size="lg" className="w-full">
-              <ArrowRight size={18} /> {busy ? 'Gönderiliyor…' : 'Doğrulama Kodu Gönder'}
-            </Button>
-          ) : (
-            <>
+            <Field
+              label="Alternatif: Giriş linkini buraya yapıştırın"
+              hint="Linke tıklamak yerine e-postadaki bağlantının tamamını kopyalayıp buraya yapıştırıp 'Giriş Yap'a basabilirsiniz. E-posta şablonunda kod da görünüyorsa doğrudan kodu girmeniz yeterlidir."
+            >
+              <div className="relative">
+                <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Input
+                  value={code}
+                  placeholder="https://… / veya doğrulama kodu"
+                  onChange={(e) => setCode(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && verify()}
+                  className="pl-9"
+                />
+              </div>
+            </Field>
+
+            <div className="flex gap-2">
               <Button onClick={verify} disabled={busy} size="lg" variant="turkuaz" className="flex-1">
                 <ShieldCheck size={18} /> {busy ? 'Doğrulanıyor…' : 'Giriş Yap'}
               </Button>
               <Button onClick={() => { setStep('email'); setCode(''); setMsg(null); }} variant="outline" size="lg">
-                Geri
+                Farklı E-posta
               </Button>
-            </>
-          )}
-        </div>
+            </div>
+          </>
+        )}
+
+        {step === 'email' && (
+          <Button onClick={sendCode} disabled={busy} size="lg" className="w-full">
+            <ArrowRight size={18} /> {busy ? 'Gönderiliyor…' : 'Giriş Linki Gönder'}
+          </Button>
+        )}
+
         <p className="text-xs text-slate-400">
           Supabase veritabanı ve Auth seviyesinde <code className="bg-slate-100 px-1 rounded">@firat.edu.tr</code> domain kısıtı
           aktiftir; farklı uzantılı adreslerle hesap oluşturulamaz.

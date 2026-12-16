@@ -14,7 +14,7 @@ React + Vite ile hazırlanmış akademik kalite portalı arayüzü. `npm install
 
 Portal için özel Supabase projesi `jddseuedyttitnjaysnv` oluşturuldu; temel tablolar, RLS, özel Storage bucket'ı ve e-posta domain kısıtı çalıştırıldı. Auth'ta kayıt açma kapalıdır; akademisyen hesapları kurum yöneticisi tarafından önceden davet edilmelidir. PDK başvuruları için `faculty_roles` tablosunda `pdk`/`administrator`, ABD kapsamı için `abd_memberships` tablosunda kullanıcı-ABD üyelikleri yetkili yönetici tarafından eklenmelidir. Storage klasör adı uygulamadaki `folderSlug(ABD adı)` ile aynı olmalıdır.
 
-Vercel projesi oluşturulup `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değişkenleri production/preview/development kapsamlarına eklendi. Vercel GitHub entegrasyonu özel `keykavus324-svg/HEMSIRE` deposunu bulamadığından dağıtım henüz oluşturulamadı; Vercel hesabında GitHub App erişimini bu private repo için yetkilendirdikten sonra `arena/46b1f467-hemsire` branch'inden deploy edin. Supabase Auth arayüzü mevcut projede 8 haneli e-posta OTP gösteriyor; istemci mevcut 8 haneli ayarla uyumludur. Tam 6 hane isteniyorsa Supabase Auth e-posta OTP uzunluğunu 6'ya ve e-posta şablonunu Token kodunu gösterecek şekilde değiştirin.
+Vercel projesi oluşturulup `VITE_SUPABASE_URL` ve `VITE_SUPABASE_ANON_KEY` değişkenleri production/preview/development kapsamlarına eklendi. `arena/46b1f467-hemsire` branch'i Vercel production ortamına dağıtıldı: https://firat-sbf-akademik-kalite.vercel.app . Supabase Auth arayüzü mevcut projede 8 haneli e-posta OTP gösteriyor; istemci mevcut 8 haneli ayarla uyumludur. Tam 6 hane isteniyorsa Supabase Auth e-posta OTP uzunluğunu 6'ya ve e-posta şablonunu Token kodunu gösterecek şekilde değiştirin.
 
 ## Kapsam ve kabul testi
 

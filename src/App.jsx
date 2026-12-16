@@ -13,7 +13,7 @@ import PdkModule from './modules/PdkModule';
 import StajModule from './modules/StajModule';
 import PlanModule from './modules/PlanModule';
 
-function Shell() {
+export function Shell() {
   const { user, view, selectedAbd } = useApp();
   const [toast, setToast] = useState(null);
   const [hosgeldin, setHosgeldin] = useState(false);

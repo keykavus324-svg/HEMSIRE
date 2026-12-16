@@ -46,8 +46,8 @@ function AkademisyenGiris() {
 
   const verify = async () => {
     setMsg(null);
-    if (!/^\d{6}$/.test(code.trim())) {
-      setMsg({ type: 'error', text: 'Lütfen 6 haneli doğrulama kodunu girin.' });
+    if (!/^[0-9A-Za-z]{6,10}$/.test(code.trim())) {
+      setMsg({ type: 'error', text: 'Lütfen e-posta ile gönderilen doğrulama kodunu eksiksiz girin.' });
       return;
     }
     setBusy(true);
@@ -113,19 +113,19 @@ function AkademisyenGiris() {
         </Field>
 
         {step === 'code' && (
-          <Field label="6 Haneli Doğrulama Kodu" hint="Kod e-posta kutunuza (gereksiz/spam klasörü dahil) gönderildi.">
-            <div className="relative">
-              <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <Input
-                inputMode="numeric"
-                maxLength={6}
-                placeholder="••••••"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                className="pl-9 tracking-[0.5em] text-center text-lg"
-              />
-            </div>
-          </Field>
+        <Field label="Doğrulama Kodu" hint="E-postanıza (gereksiz/spam klasörü dahil) gönderilen tek kullanımlık kodu girin.">
+          <div className="relative">
+            <KeyRound size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Input
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="••••••"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\s/g, ''))}
+              className="pl-9 tracking-[0.4em] text-center text-lg"
+            />
+          </div>
+        </Field>
         )}
 
         <div className="flex gap-2">

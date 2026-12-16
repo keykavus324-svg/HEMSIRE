@@ -451,6 +451,7 @@ function sinavCiktiBloklari(s, analizler) {
 
 function MaddeAnalizi({ sinav, onToast, onSaved }) {
   const [rows, setRows] = useState(null);
+  const [hasHeader, setHasHeader] = useState(true);
   const [ogrCol, setOgrCol] = useState(0);
   const [answerMode, setAnswerMode] = useState('tek'); // tek | ayri
   const [ansCol, setAnsCol] = useState(1);
@@ -489,7 +490,7 @@ function MaddeAnalizi({ sinav, onToast, onSaved }) {
       return;
     }
     const ogrenciler = rows
-      .slice(1)
+      .slice(hasHeader ? 1 : 0)
       .map((r) => {
         const no = String(r[ogrCol] || '').trim();
         let cevaplar = [];
@@ -582,11 +583,17 @@ function MaddeAnalizi({ sinav, onToast, onSaved }) {
                 </tbody>
               </table>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 items-end">
               <Field label="Öğrenci No Sütunu">
                 <Select value={ogrCol} onChange={(e) => setOgrCol(Number(e.target.value))}>
                   {(rows[0] || []).map((_, j) => <option key={j} value={j}>Sütun {j}</option>)}
                 </Select>
+              </Field>
+              <Field label="Başlık Satırı">
+                <label className="flex items-center gap-2 text-sm py-2">
+                  <input type="checkbox" checked={hasHeader} onChange={(e) => setHasHeader(e.target.checked)} />
+                  İlk satır başlık
+                </label>
               </Field>
               <Field label="Cevap Düzeni">
                 <Select value={answerMode} onChange={(e) => setAnswerMode(e.target.value)}>
